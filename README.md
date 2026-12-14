@@ -4,7 +4,15 @@ My personal collection of AI agent skills, with a setup script for Codex, Claude
 
 ## Install skills
 
-Clone this repo somewhere you intend to keep it, then run the command for each agent you use so the correct skills directories are created and symlinked.
+Clone this repo somewhere you intend to keep it. List the available skills, then use `--skill` once per skill you want to install.
+
+```sh
+./install.sh --list
+./install.sh --agent codex --skill write-pr-description
+./install.sh --agent codex --skill track-nutrition --skill write-pr-description
+```
+
+Omit `--skill` to install every skill for the agent.
 
 ```sh
 ./install.sh --agent codex     # ~/.agents/skills/
@@ -12,7 +20,7 @@ Clone this repo somewhere you intend to keep it, then run the command for each a
 ./install.sh --agent kiro      # ~/.kiro/skills/
 ```
 
-All targets use one symlink per skill folder. Edits to existing skills are visible through those links. Rerun the command after adding new skills. If a destination already contains a different file, folder, or link, the installer reports the conflict, preserves that entry, and continues with the other skills.
+All targets use one symlink per skill folder. Edits to existing skills are visible through those links. Rerun the installer with `--skill` to add another skill, or omit it to add all available skills. If a destination already contains a different file, folder, or link, the installer reports the conflict, preserves that entry, and continues with the other selected skills.
 
 Use `--target-dir` for an explicit destination, including a project-scoped installation or another agent's skill directory.
 

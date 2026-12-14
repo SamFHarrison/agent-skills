@@ -3,10 +3,13 @@ set -eu
 
 usage() {
     cat <<'EOF'
-Usage: ./install.sh --agent <codex|claude|kiro> [--target-dir <directory>]
-       ./install.sh --target-dir <directory>
+Usage: ./install.sh --agent <codex|claude|kiro> [--target-dir <directory>] [--skill <name>]...
+       ./install.sh --target-dir <directory> [--skill <name>]...
+       ./install.sh --list
 
-Symlink each skill from this checkout into an agent's skills directory.
+Symlink skills from this checkout into an agent's skills directory.
+Use --list to see available names and repeat --skill to select multiple skills.
+Omit --skill to install all skills.
 EOF
 }
 
@@ -15,24 +18,47 @@ fail() {
     exit 1
 }
 
+repo_dir=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
 agent=
 target_dir=
-while [ "$#" -gt 0 ]; do
+list=0
+# Save selected names after the arguments still being parsed.
+remaining=$#
+while [ "$remaining" -gt 0 ]; do
     case "$1" in
-        --agent|--target-dir)
+        --agent|--target-dir|--skill)
+            [ "$remaining" -ge 2 ] || fail "Missing value for $1. See --help."
             case "${2-}" in
                 ''|--*) fail "Missing value for $1. See --help." ;;
             esac
             case "$1" in
                 --agent) agent=$2 ;;
                 --target-dir) target_dir=$2 ;;
+                --skill)
+                    case "$2" in
+                        .*|*/*) fail "Unknown skill: $2. See --list." ;;
+                    esac
+                    skill_dir=$repo_dir/skills/$2
+                    [ -f "$skill_dir/SKILL.md" ] || fail "Unknown skill: $2. See --list."
+                    set -- "$@" "$skill_dir"
+                    ;;
             esac
             shift 2
+            remaining=$((remaining - 2))
             ;;
+        --list) list=1; shift; remaining=$((remaining - 1)) ;;
         -h|--help) usage; exit 0 ;;
         *) fail "Unknown argument: $1. See --help." ;;
     esac
 done
+
+if [ "$list" -eq 1 ]; then
+    for skill_dir in "$repo_dir"/skills/*; do
+        [ -f "$skill_dir/SKILL.md" ] || continue
+        printf '%s\n' "${skill_dir##*/}"
+    done
+    exit 0
+fi
 
 case "$agent" in
     codex) default_dir=.agents/skills ;;
@@ -51,10 +77,13 @@ case "$target_dir" in
     *) target_dir=$PWD/$target_dir ;;
 esac
 
-repo_dir=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
+if [ "$#" -eq 0 ]; then
+    set -- "$repo_dir"/skills/*
+fi
+
 found=0
 status=0
-for skill_dir in "$repo_dir"/skills/*; do
+for skill_dir do
     [ -f "$skill_dir/SKILL.md" ] || continue
     if [ "$found" -eq 0 ]; then
         mkdir -p "$target_dir"
