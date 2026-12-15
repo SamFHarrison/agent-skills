@@ -3,12 +3,12 @@ set -eu
 
 usage() {
     cat <<'EOF'
-Usage: ./install.sh --agent <codex|claude|kiro> [--target-dir <directory>] [--skill <name>]...
-       ./install.sh --target-dir <directory> [--skill <name>]...
+Usage: ./install.sh --agent <codex|claude|kiro> [--target-dir <directory>] [--skill <name>...]
+       ./install.sh --target-dir <directory> [--skill <name>...]
        ./install.sh --list
 
 Symlink skills from this checkout into an agent's skills directory.
-Use --list to see available names and repeat --skill to select multiple skills.
+Use --list to see available names. Pass one or more names after --skill.
 Omit --skill to install all skills.
 EOF
 }
@@ -26,7 +26,7 @@ list=0
 remaining=$#
 while [ "$remaining" -gt 0 ]; do
     case "$1" in
-        --agent|--target-dir|--skill)
+        --agent|--target-dir)
             [ "$remaining" -ge 2 ] || fail "Missing value for $1. See --help."
             case "${2-}" in
                 ''|--*) fail "Missing value for $1. See --help." ;;
@@ -34,17 +34,28 @@ while [ "$remaining" -gt 0 ]; do
             case "$1" in
                 --agent) agent=$2 ;;
                 --target-dir) target_dir=$2 ;;
-                --skill)
-                    case "$2" in
-                        .*|*/*) fail "Unknown skill: $2. See --list." ;;
-                    esac
-                    skill_dir=$repo_dir/skills/$2
-                    [ -f "$skill_dir/SKILL.md" ] || fail "Unknown skill: $2. See --list."
-                    set -- "$@" "$skill_dir"
-                    ;;
             esac
             shift 2
             remaining=$((remaining - 2))
+            ;;
+        --skill)
+            [ "$remaining" -ge 2 ] || fail 'Missing value for --skill. See --help.'
+            case "$2" in
+                ''|--*|-h) fail 'Missing value for --skill. See --help.' ;;
+            esac
+            shift
+            remaining=$((remaining - 1))
+            while [ "$remaining" -gt 0 ]; do
+                case "$1" in
+                    --*|-h) break ;;
+                    ''|.*|*/*) fail "Unknown skill: $1. See --list." ;;
+                esac
+                skill_dir=$repo_dir/skills/$1
+                [ -f "$skill_dir/SKILL.md" ] || fail "Unknown skill: $1. See --list."
+                set -- "$@" "$skill_dir"
+                shift
+                remaining=$((remaining - 1))
+            done
             ;;
         --list) list=1; shift; remaining=$((remaining - 1)) ;;
         -h|--help) usage; exit 0 ;;
