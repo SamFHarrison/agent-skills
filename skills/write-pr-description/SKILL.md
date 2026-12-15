@@ -2,9 +2,9 @@
 name: write-pr-description
 description: >
   Draft, revise, or review pull request (PR) and merge request (MR) titles
-  and descriptions. Use for existing PRs or changes being prepared for
-  review. Draw on the working session, the diff, linked work, and
-  verification evidence.
+  and descriptions. Use when preparing, opening, or editing a PR or MR.
+  Show the user the proposed title and description and get explicit approval
+  before posting them.
 ---
 
 # Write PR and MR descriptions
@@ -13,6 +13,18 @@ Give reviewers and future maintainers enough context to understand what
 changes, why it matters, how it was validated, and what deserves scrutiny.
 Lead with the outcome and add the context a reader would struggle to recover
 from the diff.
+
+## Get approval before posting
+
+Show the exact proposed title and full Markdown description in the conversation
+and ask the user to approve them. Wait for explicit approval of that version
+before opening a PR or MR or updating its title or description. This applies
+to draft PRs and MRs and to private repositories as well. A request to open or
+update the PR or MR authorises preparing the text. Approval of the proposed
+wording comes after the user has seen it.
+
+If the wording changes before posting, show the revised title and description
+and obtain approval again. Post the approved wording exactly as reviewed.
 
 ## Establish conventions and scope
 
@@ -156,8 +168,8 @@ other changes.
 
 ## Output and final check
 
-Return a proposed title and a complete, ready-to-use Markdown body unless
-the user requests a different deliverable. Before returning it, check that
+When preparing text for posting, present the proposed title and complete,
+ready-to-use Markdown body for approval. Before sharing the draft, check that
 the title and body match the current scope and that the motivation and key
 decisions are grounded in evidence. Ask whether each verification detail
 helps someone review the PR. Keep drafting commentary, alternatives, and
