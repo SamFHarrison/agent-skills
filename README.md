@@ -4,12 +4,12 @@ My personal collection of AI agent skills, with a setup script for Codex, Claude
 
 ## Install skills
 
-Clone this repo somewhere you intend to keep it. List the available skills, then use `--skill` once per skill you want to install.
+Clone this repo somewhere you intend to keep it. List the available skills, then pass the names you want to install after `--skill`.
 
 ```sh
 ./install.sh --list
 ./install.sh --agent codex --skill write-pr-description
-./install.sh --agent codex --skill track-nutrition --skill write-pr-description
+./install.sh --agent codex --skill track-nutrition write-pr-description
 ```
 
 Omit `--skill` to install every skill for the agent.
